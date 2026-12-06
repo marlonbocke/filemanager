@@ -44,7 +44,7 @@ if(empty($username) || empty($password))  {
     header('Location: index.php?step=create_user');
     exit;
 }
-
+$password = password_hash($password, PASSWORD_DEFAULT);
 
 
     
