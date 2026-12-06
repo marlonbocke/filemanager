@@ -1,3 +1,18 @@
+<?php 
+session_start();
+if(!($_SESSION["loginID"])){
+       exit("not verificated"); 
+   } 
+
+if(!isset($_SESSION['user privileges']) &&$_SESSION['user privileges'] =="admin"){
+     exit("you have not permission, to create new accounts ");
+}
+
+
+?>
+
+
+
 <html>
   <head>
     <meta charset="UTF-8" />

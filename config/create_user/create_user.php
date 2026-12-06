@@ -1,189 +1,90 @@
 <?php
 // is still in development
+session_start();
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+if(!(isset($_SESSION["loginID"]))) {
+    exit("not verificated"); 
+} 
+
+if (!isset($_SESSION['user privileges']) || $_SESSION['user privileges'] !== "admin") {
+    exit("you have no permission to create new accounts");
+}
+
+
+error_log("--------------------Create account Setup----------------" . date('d.m.Y H:i:s') . "\n", 3, __DIR__ . '/debug.log');
+
+require_once __DIR__ . '/../../db_connections.php';
+
+
+$step = isset($_GET['step']) ? $_GET['step'] : 'login';
+
+
+if(!($_POST['action'] === 'create acount')) {
+    $_SESSION['error'] = 'Something went wrong';      
+    header('Location: index.php?step=create_user');
+    exit;
+}
+
+
+error_log("create user \n", 3, __DIR__ . '/debug.log');
+
+$username = $_POST['username'] ?? '';
+$password = $_POST['password'] ?? '';
+$folderName = escapeshellarg($username);
+$privilege = $_POST['privilege'] ?? 'unknown';
+
+error_log("privilege:      " .$privilege ." \n", 3, __DIR__ . '/debug.log');
+
+
+if(empty($username) || empty($password))  {
+    $_SESSION['error'] = 'Please provide username, password, email';      
+    header('Location: index.php?step=create_user');
+    exit;
+}
 
 
 
-// session_start();
-// error_log("--------------------2FA Setup----------------" . date('d.m.Y H:i:s') . "\n", 3, __DIR__ . '/debug.log');
-// require_once __DIR__ . '/../vendor/autoload.php';
-// require_once __DIR__ . '/../db_connections.php';
-
-// ini_set('display_errors', 1);
-// ini_set('display_startup_errors', 1);
-// error_reporting(E_ALL);
-
-// use OTPHP\TOTP;
-// use Psr\Clock\ClockInterface;
-
-// // PSR-20 Clock Implementierung
-// class MyClock implements ClockInterface {
-//     public function now(): \DateTimeImmutable {
-//         return new \DateTimeImmutable();
-//     }
-// }
-
-// $clock = new MyClock();
-
-
-// // Datenbank-Verbindung
-
-
-
-// // Prüfen ob die 2FA-Spalten existieren, wenn nicht, erstellen
-// function check_2fa_columns() {
-   
-//     $connection = connect_to_db(); // Use the connection from db_connections.php
-//     // Prüfen ob totp_secret Spalte existiert
-//    $result = mysqli_query($connection, "SHOW COLUMNS FROM users LIKE 'totp_secret'");
-//   error_log("result: " . mysqli_num_rows($result) . "\n", 3, __DIR__ . '/debug.log');
-   
-
-//     if(mysqli_num_rows($result) == 0) {
-//         mysqli_query($connection, "ALTER TABLE users ADD COLUMN totp_secret VARCHAR(255) NULL");
-//     }
-//     $result = mysqli_query($connection, "SHOW COLUMNS FROM users LIKE 'totp_enabled'");
-//     if(mysqli_num_rows($result) == 0) {
-//         mysqli_query($connection, "ALTER TABLE users ADD COLUMN totp_enabled TINYINT(1) DEFAULT 0");
-//     }
     
-//     mysqli_close($connection);
-// }
+$command = "/var/createfolder.sh $folderName 2>&1";
+$output = [];
+$status = 0;
+exec($command, $output, $status);
+$folderName = implode(" | ", $output);
 
-// // Beim ersten Aufruf Spalten erstellen
-// check_and_create_2fa_columns();
-
-
-
-//     elseif ($_POST['action'] === 'setup_2fa') {
-//         if (isset($_SESSION['temp_user'])) {
-//             $otp = TOTP::generate($clock, 32);
-//             $secret = $otp->getSecret();
-            
-//             // Secret temporär in Session speichern
-//             $_SESSION['temp_secret'] = $secret;
-            
-//             $otp->setLabel("WebApp - " . $_SESSION['temp_user']);
-//             $_SESSION['qr_code'] = $otp->getQrCodeUri(
-//                 'https://api.qrserver.com/v1/create-qr-code/?data=[DATA]&size=300x300&ecc=M',
-//                 '[DATA]'
-//             );
-            
-//             header('Location: ?step=confirm_2fa');
-//             exit;
-//         }
-//     }
-    
-//     elseif ($_POST['action'] === 'confirm_2fa') {
-//         if (isset($_SESSION['temp_user']) && isset($_SESSION['temp_secret'])) {
-//             $code = $_POST['code'] ?? '';
-//             $username = $_SESSION['temp_user'];
-//             $secret = $_SESSION['temp_secret'];
-            
-//             $otp = TOTP::createFromSecret($secret);
-            
-//             if ($otp->verify($code, null, 1)) {
-//                 // Secret dauerhaft in Datenbank speichern
-//                 $connection = connect_to_db();
-//                 $username_escaped = mysqli_real_escape_string($connection, $username);
-//                 $secret_escaped = mysqli_real_escape_string($connection, $secret);
-                
-//                 $sql = "UPDATE users SET totp_secret='$secret_escaped', totp_enabled=1 WHERE username='$username_escaped'";
-                
-//                 if (mysqli_query($connection, $sql)) {
-//                     $_SESSION['logged_in'] = true;
-//                     $_SESSION['username'] = $username;
-                    
-//                     unset($_SESSION['temp_user']);
-//                     unset($_SESSION['temp_secret']);
-//                     unset($_SESSION['qr_code']);
-                    
-//                     mysqli_close($connection);
-                    
-//                     $success = '2FA erfolgreich aktiviert!';
-//                     header('Location: ?step=dashboard');
-//                     exit;
-//                 } else {
-//                     $error = 'Fehler beim Speichern des 2FA-Secrets!';
-//                 }
-                
-//                 mysqli_close($connection);
+if ($status === 1) {
+    error_log("Error (Status $status): " . $output. "\n", 3, __DIR__ . '/debug.log');
+    $_SESSION['error'] = 'Error creating folder';
+    header('Location: index.php?step=create_user');;
+    exit;
+} else 
+    error_log("Created folder: " . $folderName . "\n", 3, __DIR__ . '/debug.log');
 
 
 
+try {
+        $new_data = connect_to_db();
+        // provived by Google AI-----------
+            $stmt = $new_data->prepare(
+                    "INSERT INTO `users` (`username`, `credentials`, `user_privileges`, `userpath`) 
+                    VALUES (?, ?, ?, ?)"
+            );
+            // 'ssss' = 4 Strings; bei gehashtem Passwort $hashedPassword statt $password nutzen
+            $stmt->bind_param("ssss", $username, $password, $privilege, $folderName);
+            $stmt->execute();
+        //END--------
 
-//             } else {
-//                 $error = 'Ungültiger Code! Bitte versuche es erneut.';
-//                 $step = 'confirm_2fa';
-//             }
-//         }
-//     }
 
-?>
+    } catch(\Throwable $e){
+        $_SESSION['error'] = 'error to store the date in the datebase';          
+        error_log($e->getMessage() . "\n", 3, __DIR__ . '/debug.log');
+        header('Location: index.php?step=create_user');
+        exit;
 
-<!-- <?php if ($step === 'setup_2fa'): ?>
-                <div class="header">
-                    <h1>🛡️ 2FA Einrichten</h1>
-                    <p>Erhöhe die Sicherheit deines Accounts</p>
-                </div>
+    }    
 
-                <div class="info-box">
-                    <strong>ℹ️ Zwei-Faktor-Authentifizierung</strong><br>
-                    Die 2FA bietet zusätzlichen Schutz für deinen Account. Du benötigst eine Authenticator-App wie:
-                    <ul>
-                        <li>Google Authenticator</li>
-                        <li>Microsoft Authenticator</li>
-                        <li>Authy</li>
-                    </ul>
-                </div>
-
-                <form method="POST">
-                    <input type="hidden" name="action" value="setup_2fa">
-                    <button type="submit" class="btn">2FA jetzt aktivieren</button>
-                </form>
-
-                <form method="POST" style="margin-top: 10px;">
-                    <input type="hidden" name="action" value="skip_2fa">
-                    <button type="submit" class="btn btn-secondary">Später einrichten</button>
-                </form>
-
-            <?php elseif ($step === 'confirm_2fa'): ?>
-                <div class="header">
-                    <h1>📱 QR-Code scannen</h1>
-                    <p>Scanne den Code mit deiner Authenticator-App</p>
-                </div>
-
-                <?php if ($error): ?>
-                    <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
-                <?php endif; ?>
-
-                <div class="qr-container">
-                    <img src="<?php echo htmlspecialchars($_SESSION['qr_code']); ?>" alt="QR Code">
-                </div>
-
-                <div class="info-box">
-                    <strong>Schritte:</strong><br>
-                    1. Öffne deine Authenticator-App<br>
-                    2. Wähle "Account hinzufügen"<br>
-                    3. Scanne den QR-Code<br>
-                    4. Gib den 6-stelligen Code unten ein
-                </div>
-
-                <div class="secret-display">
-                    Manueller Key: <?php echo htmlspecialchars($_SESSION['temp_secret']); ?>
-                </div>
-
-                <div class="warning-box">
-                    ⚠️ Wichtig: Nach der Bestätigung wird dieser Key sicher in deiner Datenbank gespeichert!
-                </div>
-
-                <form method="POST">
-                    <input type="hidden" name="action" value="confirm_2fa">
-                    
-                    <div class="form-group">
-                        <label for="code">6-stelliger Code:</label>
-                        <input type="text" id="code" name="code" required maxlength="6" pattern="\d{6}" placeholder="123456" autofocus>
-                    </div>
-
-                    <button type="submit" class="btn">2FA aktivieren</button>
-                </form> -->
-<?php endif; ?>
+$_SESSION['error'] = 'sucess';      
+header('Location: index.php?step=create_user');
+exit;

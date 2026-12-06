@@ -47,3 +47,27 @@ if ($saved) {
     echo "<script>alert('Config haven't been saved. Please try again')</script>";
     return;
 }
+
+
+//comming soon: 
+// function check_2fa_columns() {
+   
+// $check = connect_to_db(); // Use the connection from db_connections.php
+// $result = mysqli_query($check, "SHOW COLUMNS FROM users LIKE 'totp_secret'");
+// error_log("result: " . mysqli_num_rows($result) . "\n", 3, __DIR__ . '/debug.log');
+   
+
+// if(mysqli_num_rows($result) == 0) {
+//     mysqli_query($check, "ALTER TABLE users ADD COLUMN totp_secret VARCHAR(255) NULL");
+// }
+
+// $result = mysqli_query($check, "SHOW COLUMNS FROM users LIKE 'totp_enabled'");
+
+// if(mysqli_num_rows($result) == 0) {
+//     mysqli_query($check, "ALTER TABLE users ADD COLUMN totp_enabled TINYINT(1) DEFAULT 0");
+// }
+// mysqli_close($check);
+
+// }
+
+// check_2fa_columns();

@@ -20,8 +20,9 @@ if(!(isset($step))){
 
   <body>
 
-    <?php if($_GET['error']): ?>
-    <script>alert('<?php echo htmlspecialchars($_GET['error']); ?>');</script>   
+    <?php if($_SESSION['error']): ?>
+    <script>alert('<?php echo htmlspecialchars($_SESSION['error']); ?>');</script>   
+    <?php unset($_SESSION['error']); ?>
     <?php endif; ?>
 
 
