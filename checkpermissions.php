@@ -226,7 +226,7 @@ function checkP_upload($absoluteCpath, $uploadfiles)
     $currentpath = rtrim($absoluteCpath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;  
     $basePathReal = realpath($basePath);
     $currentpathReal = realpath($currentpath); 
-    $allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf', 'txt', 'zip'];
+    $allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf', 'txt', 'zip', 'pptx'];
     $maxFileSize = 20 * 1024 * 1024;
     $checkedfiles = [];
     
