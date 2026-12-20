@@ -63,20 +63,26 @@
         exit;
         } 
          
-        
-
-
 
         $_SESSION['temp_user'] = $username;
-        $_SESSION['user_id'] = $row['id'];
+       // $_SESSION['user_id'] = $row['id'];
                 
         // check if 2FA is enabled for the user
         if ($row['totp_enabled'] == 0 && empty($row['totp_secret'])) {
             error_log("2FA is not enabled for this user. \n", 3, __DIR__ . '/debug.log');
             mysqli_close($connection);
             $_SESSION['provide_2FA'] = $username;
-            header('Location: /services/filemanager_new/2FA-Setup/Setup/index.php');
-            exit;
+            if(empty($row['email'])){
+                header('Location: /services/filemanager_new/login/Setup/index.php?step=add_information');
+                exit;
+            } else 
+            {
+             $_SESSION['username'] = $username;
+             $_SESSION["loginID"] = $row["loginID"];
+             $_SESSION['user_path'] = $row["userpath"];
+             header('Location: /services/filemanager_new/login/2FA-Setup/Setup/index.php?step=setup_2fa');
+             exit;
+            }
         } 
 
         error_log("Step: 1 finished. \n", 3, __DIR__ . '/debug.log');
@@ -124,9 +130,6 @@
                     $_SESSION['user_path'] = $row["userpath"];
                     error_log("conent from user privileges: " . $row["user_privileges"]. "\n", 3, __DIR__ . '/debug.log');
                     $_SESSION['user privileges'] =  $row["user_privileges"];
-
-
-
                     mysqli_close($connection);
                     header('Location: /services/filemanager_new/main.php');
                     exit;

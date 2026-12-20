@@ -18,6 +18,6 @@ if(!json_validate($content))
  }   
 
 
-header("Location: /services/filemanager_new/2FA-Setup/index.php");
+header("Location: /services/filemanager_new/login/index.php");
 exit;
 ?>

@@ -1,6 +1,5 @@
 <?php
 Session_start();
-
 if(!isset($_SESSION['provide_2FA'])){ 
   error_log("User not found. \n", 3, __DIR__ . '/debug.log');     
  header('Location: /services/filemanager_new/');
@@ -8,9 +7,7 @@ exit;
 }
 
 //error_log("It's works. \n", 3, __DIR__ . '/debug.log');     
-if(!(isset($step))){
-  $step = $_GET['step'] ?? 'add_information';  
-} 
+
 
 
 
@@ -22,7 +19,7 @@ if(!(isset($step))){
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="../style.css?v=<?php echo time(); ?>" />
 
-    <title>2FA Authentifizierung</title>
+    <title>Account Setup</title>
     </style>
 </head>
 <body>
@@ -31,17 +28,16 @@ if(!(isset($step))){
 
         <div class="card">
         
-            <?php if($_SESSION['error']): ?>
+            <?php if(isset($_SESSION['error'])): ?>
             <div class="alert-danger"> 
             <?php echo $_SESSION['error'] ?>
                 </div>    
-    
                 <?php  
                 unset($_SESSION['error']);
                 endif; ?>
 
         
-        <?php if ($step === 'add_information'): ?>
+        <?php if ($_GET['step'] === 'add_information'): ?>
                 <div class="header">
                     <h1>Hello <?php echo htmlspecialchars($_SESSION['provide_2FA']); ?></h1>
                       <p>Complete Your Profile to use the file manager</p>  
@@ -73,22 +69,16 @@ if(!(isset($step))){
                     <button type="submit" class="btn">Submit</button>       
                 </form>
      
-
-
-
-
-
-
-
-
-
-        <?php elseif ($step === 'setup_2fa'): ?>
+        <?php elseif ($_GET['step'] === 'setup_2fa'): 
+            error_log("Step: 2fa_setup. \n", 3, __DIR__ . '/debug.log');
+            
+            ?>
                 <div class="header">
                     <h1>🛡️2FA-Setup</h1>
                     <p>Improve the security of your data</p>
                 </div>
-                 <?php if ($error): ?>
-                    <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
+                 <?php if(isset($_SESSION['error'])): ?>
+                    <div class="alert alert-danger"><?php echo htmlspecialchars($_SESSION['error']); ?></div>
                 <?php endif; ?>
 
                 <div class="info-box">
@@ -107,10 +97,10 @@ if(!(isset($step))){
                 </form>
                 <form method="POST" action="activate_2FA.php" style="margin-top: 10px;">
                     <input type="hidden" name="action" value="skip_2fa">
-                    <button type="submit" class="btn btn-secondary">Später einrichten</button>
+                    <button type="submit" class="btn btn-secondary">Set up later</button>
                 </form>
 
-        <?php elseif ($step === 'confirm_2fa'): ?>
+        <?php elseif ($_GET['step'] === 'confirm_2fa'): ?>
                 <div class="header">
                     <h1>📱 QR-Code scannen</h1>
                     <p>Scanne den Code mit deiner Authenticator-App</p>
@@ -128,8 +118,8 @@ if(!(isset($step))){
                         <strong>Schritte:</strong><br>
                         1. Öffne deine Authenticator-App<br>
                         2. Wähle "Account hinzufügen"<br>
-                    3. Scanne den QR-Code<br>
-                    4. Gib den 6-stelligen Code unten ein
+                        3. Scanne den QR-Code<br>
+                        4. Gib den 6-stelligen Code unten ein
                 </div>
 
                 <div class="secret-display">
@@ -151,7 +141,7 @@ if(!(isset($step))){
                     <button type="submit" class="btn">2FA aktivieren</button>
                 </form>
 
-            <?php elseif ($step === 'verify_2fa'): ?>
+            <?php elseif ($_GET['step'] === 'verify_2fa'): ?>
                 <div class="header">
                     <h1>🔒 2FA-Verifizierung</h1>
                     <p>Gib deinen 6-stelligen Code ein</p>

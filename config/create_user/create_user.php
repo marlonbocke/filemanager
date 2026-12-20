@@ -26,7 +26,7 @@ if(!($_POST['action'] === 'create acount')) {
     $_SESSION['error'] = 'Something went wrong';      
     header('Location: index.php?step=create_user');
     exit;
-}
+} 
 
 
 error_log("create user \n", 3, __DIR__ . '/debug.log');
@@ -46,8 +46,6 @@ if(empty($username) || empty($password))  {
 }
 $password = password_hash($password, PASSWORD_DEFAULT);
 
-
-    
 $command = "/var/createfolder.sh $folderName 2>&1";
 $output = [];
 $status = 0;

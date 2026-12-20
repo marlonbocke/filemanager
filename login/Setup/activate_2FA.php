@@ -20,19 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         $_SESSION['error'] = "User not found";
          header('Location: index.php?step=setup_2fa');
         exit;    
-    }
-    
-    // $connection = connect_to_db();
-    // $sql_checkuser = "SELECT * FROM users WHERE username='" . $_SESSION['provide_2FA'] . "'";
-    // $result_checkuser = mysqli_query($connection, $sql_checkuser);
-
-    // if(mysqli_num_rows($result_checkuser) == 0)
-    // {
-    //     error_log("User not found in the database \n", 3, __DIR__ . '/debug.log');     
-    //     $error= "User not found in the database";
-    //      header('Location: index.php?step=login&error=' . urlencode($error));
-    //     exit;
-    // }
+    } 
 
 
     use OTPHP\TOTP;
@@ -157,7 +145,17 @@ exit;
         $_SESSION['error'] = '2FA Setup is now completed. Please loging to you account again, to ensure everthing works fine';
         header('Location: /services/filemanager_new/2FA-Setup/index.php');
         exit;
-    }
+} else if ($_POST['action'] === 'skip_2fa') {
+    error_log("User skipped 2FA setup. \n", 3, __DIR__ . '/debug.log');     
+    $_SESSION['error'] = 'You have skipped the 2FA setup. Please set it up later in your profile settings.';
+    header('Location: /services/filemanager_new/main.php');
+   
+ exit;
+} else {
+    $_SESSION['error'] = 'Invalid action.';
+    header('Location: /services/filemanager_new/2FA-Setup/index.php');
+    exit;
+}
 
 
 

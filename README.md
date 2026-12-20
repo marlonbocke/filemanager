@@ -44,6 +44,7 @@ configuration.
    ```
 
    Composer installs `spomky-labs/otphp` for TOTP support.
+
 3. Create a database and a `users` table. No SQL schema is included. The
    application accesses these columns: `id`, `loginID`, `username`,
    `credentials`, `email`, `userpath`, `user_privileges`, `totp_secret`, and

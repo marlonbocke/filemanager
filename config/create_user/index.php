@@ -90,11 +90,10 @@ if(!(isset($step))){
 
                 <form method="POST" style="margin-top: 10px;">
                     <input type="hidden" name="action" value="skip_2fa">
-                    <button type="submit" class="btn btn-secondary">Später einrichten</button>
+                    <button type="submit" class="btn btn-secondary">Set up later</button>
                 </form>
 
         <?php elseif ($step === 'confirm_2fa'): ?>
-
 
                 <div class="header">
                     <h1>📱 QR-Code scannen</h1>
@@ -135,7 +134,6 @@ if(!(isset($step))){
 
                     <button type="submit" class="btn">2FA aktivieren</button>
                 </form>
-
 
         <?php else: ?>
 
