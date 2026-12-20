@@ -1,6 +1,6 @@
 <?php 
 
-$file ='config/config.json';
+$file ='/var/config.json';
 $content = file_get_contents($file);   
 
 if(!file_exists($file))

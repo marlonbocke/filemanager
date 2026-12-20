@@ -51,7 +51,7 @@ configuration.
    `password_hash()`. `userpath` must point to an existing user directory.
    Initially, `totp_secret` can be empty and `totp_enabled` must be `0` to
    trigger two-factor setup on the user's first login.
-4. Configure the database connection in `config/config.json`. The application
+4. Configure the database connection in `/var/config.json`. The application
    expects a JSON array containing one object with the keys `ip_address`,
    `port`, `username`, `password`, and `databasename`. Use credentials that
    match your database server.
@@ -72,7 +72,7 @@ manually.
 
 ## Configuration and operation
 
-- Database settings are read from `config/config.json`. This file contains
+- Database settings are read from `/var/config.json`. This file contains
   credentials and must not be publicly accessible. Store it outside the web
   root or reliably block access to it at the web server level. The existing
   `config/.htaccess` does not currently block access because its rule is

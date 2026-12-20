@@ -1,10 +1,9 @@
 <?php
 
 function connect_to_db() {
-$filedata = __DIR__ . "/config/config.json";
+$filedata = "/var/config.json";
 if(!file_exists($filedata)) {
     error_log("No config data file was found.  \n", 3, 'debug.log'); 
-    //return "No config data file was found. Please create a config.json file in the config folder.";
     return $filedata;
 } else 
  
